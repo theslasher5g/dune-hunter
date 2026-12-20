@@ -9,7 +9,9 @@ werden eigenständig gestaltet.
 
 Das Projekt verwendet [UE 5.9](https://www.unrealengine.com/news/unreal-engine-5-9-is-now-available)
 und das [Third-Person-Template](https://dev.epicgames.com/documentation/en-us/unreal-engine/third-person-template-in-unreal-engine)
-für Mesh und Animation. Die C++-Klasse `ADHPlayerCharacter` implementiert die Steuerung.
+für Mesh und Animation. Das Setup liest beides aus den Vorgaben von
+`BP_ThirdPersonCharacter`, sodass andere Animationsnamen im Template unterstützt werden.
+Die C++-Klasse `ADHPlayerCharacter` implementiert die Steuerung.
 Das Setup erzeugt fünf Blueprints, Materialien und Datentabellen sowie zwei Karten
 mit World Partition. In `L_PlayerTest` lassen sich Bewegung und Waffen isoliert prüfen.
 In `L_TatooTestmap` stehen die Siedlung, acht Zivilisten, fünf Wachen und das Bounty Board.
@@ -138,8 +140,9 @@ Spieler als Default Pawn. Enhanced Input erzeugt die Aktionen und den Kontext pr
 Spieler zur Laufzeit. Die Tastenbelegung liegt in
 [DHPlayerInput.cpp](Source/DuneHunter/Characters/DHPlayerInput.cpp).
 
-Das öffentliche Repository enthält keine Epic-Binärassets. `Content/Characters/`
-ist für die lokal installierten Template-Dateien reserviert und wird ignoriert.
+Das öffentliche Repository enthält keine Epic-Binärassets. Die Template-Ordner
+`Content/Characters/`, `Content/ThirdPerson/`, `Content/Input/` und
+`Content/LevelPrototyping/` werden lokal importiert und von Git ignoriert.
 Eigene Figuren gehören nach `Content/DuneHunter/Characters/`. Spiel-Blueprints, Maps
 und ihre zugehörigen `__ExternalActors__` und `__ExternalObjects__` zusammen halten.
 Vor dem Veröffentlichen von Assets die Weitergaberechte prüfen.

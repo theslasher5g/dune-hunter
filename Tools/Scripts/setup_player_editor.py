@@ -13,15 +13,6 @@ ASSETS = unreal.EditorAssetLibrary
 BLUEPRINTS = unreal.BlueprintEditorLibrary
 
 
-def template_asset(*names):
-    folder = Path(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_content_dir()))
-    for name in names:
-        matches = list((folder / "Characters").rglob(name + ".uasset"))
-        if len(matches) == 1:
-            return "/Game/" + matches[0].relative_to(folder).with_suffix("").as_posix()
-    raise RuntimeError(f"Missing or ambiguous template assets: {names}")
-
-
 def blueprint(path, parent, defaults):
     if ASSETS.does_asset_exist(path):
         result = ASSETS.load_blueprint_class(path)
@@ -96,9 +87,10 @@ def setup():
     if "DH_SETUP_MARKER" not in os.environ:
         raise RuntimeError("Launch with Tools/setup_player.py in a separate editor process.")
     marker = Path(os.environ["DH_SETUP_MARKER"])
+    sys.path.insert(0, ue_scripts_path())
     unreal.AssetRegistryHelpers.get_asset_registry().search_all_assets(True)
-    mesh = ASSETS.load_asset(template_asset("SKM_Quinn_Simple", "SKM_Quinn"))
-    animation = ASSETS.load_blueprint_class(template_asset("ABP_Quinn", "ABP_Manny"))
+    from template_character import appearance
+    mesh, animation = appearance(unreal)
     if not mesh or not animation:
         raise RuntimeError("Could not load the Third Person mannequin or animation.")
     player = blueprint(PLAYER, unreal.DHPlayerCharacter, {"body_mesh": mesh, "body_animation": animation})
@@ -114,7 +106,6 @@ def setup():
     if unreal.get_default_object(mode).get_editor_property("default_pawn_class") != player:
         raise RuntimeError("Check Default Pawn Class in BP_DHGameMode.")
     prepare_level()
-    sys.path.insert(0, ue_scripts_path())
     import setup_desert
     civilian = blueprint("/Game/DuneHunter/Characters/BP_DHCivilian", unreal.DHCivilian, {})
     controller = blueprint("/Game/DuneHunter/AI/BP_DHTrooperController", unreal.DHTrooperController, {})

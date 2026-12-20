@@ -23,15 +23,17 @@ def find_template(root, supplied):
     for candidate in candidates:
         characters = candidate / "Content" / "Characters"
         if characters.is_dir() and any(characters.rglob("SKM_Quinn*.uasset")):
-            return characters
+            return candidate / "Content"
     raise ValueError("No unpacked template found. Pass --template pointing to a fresh "
                      "Third Person project (variant None) made with this engine.")
 
 
-def copy_characters(source, destination):
+def copy_template_content(source, destination):
     # Check the complete set before copying. Never replace an edited package.
     pending = []
     for path in source.rglob("*"):
+        if path.relative_to(source).parts[0] not in {"Characters", "ThirdPerson", "Input", "LevelPrototyping"}:
+            continue
         if path.suffix.lower() not in {".uasset", ".uexp", ".ubulk"} or not path.is_file():
             continue
         target = destination / path.relative_to(source)
@@ -67,7 +69,7 @@ def setup(root, template, rebuild=False):
     source = find_template(root, template)
     subprocess.run([str(build), "DuneHunterEditor", platform, "Development",
                     f"-Project={DESCRIPTOR}", "-WaitMutex"], check=True, cwd=PROJECT)
-    copy_characters(source, PROJECT / "Content/Characters")
+    copy_template_content(source, PROJECT / "Content")
     # Some editor errors return exit code zero. Require explicit completion.
     marker = PROJECT / "Saved/PlayerSetup.ok"
     marker.unlink(missing_ok=True)

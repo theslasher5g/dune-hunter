@@ -27,4 +27,7 @@ Thumbs.db
 
 # Epic template content is installed locally by Tools/setup_player.py.
 /Content/Characters/
+/Content/ThirdPerson/
+/Content/Input/
+/Content/LevelPrototyping/
 __pycache__/
