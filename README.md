@@ -5,78 +5,107 @@ Phase 1: eine begehbare Wüstensiedlung mit Cantina, Zivilisten, Patrouillen,
 Blaster-Kampf und einem Bounty Board. Alle Figuren, Rüstungen, Namen und Logos
 werden eigenständig gestaltet.
 
-## Aktueller Stand
+## Schritt 2 im Editor starten
 
-Schritt 1 enthält ausschließlich Repository-Konfiguration, Ordner und Planung.
-Es gibt noch keine `.uproject`, Template-Assets oder spielbare Map.
-Der Unreal Editor ist in der aktuellen Cloud-Umgebung nicht installiert.
-Ein erfolgreicher UE-Build oder Editor-Test wird daher noch nicht behauptet.
+Das Projekt verwendet [UE 5.9](https://www.unrealengine.com/news/unreal-engine-5-9-is-now-available)
+und das [Third-Person-Template](https://dev.epicgames.com/documentation/en-us/unreal-engine/third-person-template-in-unreal-engine)
+für Mesh und Animation. Die C++-Klasse `ADHPlayerCharacter` implementiert die Steuerung.
+Der lokale Erststart erzeugt zwei Blueprints und eine kleine Testfläche mit World Partition.
+Die Wüstensiedlung folgt in Schritt 4.
 
-## Voraussetzungen und UE-Version
+### Voraussetzungen
 
-Verwende die aktuelle stabile UE-5.x-Version aus dem Epic Games Launcher,
-keine Preview. Die genaue Version muss bei der erstmaligen Erstellung des
-Third-Person-C++-Projekts bestätigt und hier samt Patch-Version festgeschrieben
-werden; sie wurde in dieser Umgebung noch nicht verifiziert.
-Alle Beteiligten verwenden danach diese Version. Unter Windows außerdem die
-für diese UE-Version von Epic unterstützte Visual-Studio-2022-C++-Toolchain
-mit Windows SDK installieren. Git und Git LFS werden benötigt.
+- UE 5.9 mit **Templates and Feature Packs**. Der Patchstand wird beim Setup aus
+  `Engine/Build/Build.version` ausgegeben. Ein bestimmter Patch ist noch nicht getestet.
+- Unter Windows Visual Studio 2026 oder VS 2022 ab 17.14 mit **Game development with C++**
+  und passendem Windows SDK. Unter Linux die für diese UE-Version vorgesehene Toolchain.
+  Siehe [Epic Release Notes](https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-engine-5-9-release-notes).
+- Git, Git LFS und Python 3.9+ für den Aufruf außerhalb des Editors.
 
-## Git und LFS
+### Erststart unter Windows
 
-Nach Installation von Git LFS, vor dem ersten Klonen:
+Bei einem frischen Checkout diese Befehle in PowerShell ausführen. Für einen bestehenden
+Checkout im Projektordner mit `git switch feature/player-input` beginnen, solange der PR offen ist.
 
-```sh
+```powershell
 git lfs install
 git clone https://github.com/theslasher5g/dune-hunter.git
-cd dune-hunter
+Set-Location dune-hunter
+git switch feature/player-input
 git lfs pull
-git lfs ls-files
+py -3 Tools/setup_player.py "C:\Program Files\Epic Games\UE_5.9"
 ```
 
-Das öffentliche Repository ist `theslasher5g/dune-hunter`.
-Aktuell enthält dieses Setup keine Binärassets, daher ist `git lfs ls-files` leer.
-`.gitattributes` erfasst die vereinbarten Binärformate; `.gitignore` hält generierte
-Engine-Daten aus Git heraus. Eigene Plugin-Binärdateien müssen bei Bedarf gezielt
-freigegeben werden. Keine fremden Assets ohne dokumentierte Weitergaberechte committen.
+Die letzte Zeile bei geschlossenem Editor mit dem eigenen Installationspfad ausführen.
+Unter Linux lautet der Aufruf beispielsweise `python3 Tools/setup_player.py /opt/UE_5.9`.
+Das Skript baut `DuneHunterEditor` in Development, kopiert lokal die Charakterinhalte
+und führt das Unreal-Python-Skript in einem eigenen Editorprozess aus. Erst nach der
+Erfolgsmeldung `DuneHunter.uproject` öffnen und in `L_PlayerTest` auf **Play** klicken.
 
-## Erstmalige Projekterstellung (nach Freigabe von Schritt 1)
+**Wenn das Template nur als Paket installiert ist**, im Unreal Project Browser ein
+separates Projekt über **Games → Third Person → C++ → Variant None** erstellen,
+den Editor schließen und den Ordner mit dessen `.uproject` angeben.
 
-1. Im Unreal Project Browser **Games → Third Person → C++**, Projektname
-   `DuneHunter`, erstellen. Zunächst einen separaten temporären Projektordner wählen.
-2. `.uproject`, `Config`, `Source` und benötigte Template-Inhalte aus `Content`
-   in dieses Repository übernehmen; vorhandene Dateien prüfen und zusammenführen.
-   Generierte Binaries/Intermediate/Saved nicht übernehmen.
-3. Enhanced Input im Projekt prüfen. Erstmalige Testmap als **Open World** anlegen
-   und World Partition in World Settings prüfen. Eine leere Ordnerstruktur aktiviert
-   World Partition noch nicht. Die automatisch erzeugten `__ExternalActors__` und
-   `__ExternalObjects__` müssen ebenfalls versioniert werden.
-4. UE-Version hier festschreiben und `.uproject`-EngineAssociation übernehmen.
-
-## Bauen und im Editor prüfen
-
-Sobald das UE-Projekt vorhanden ist: Rechtsklick auf `DuneHunter.uproject` →
-**Generate Visual Studio project files**, Solution öffnen und
-**Development Editor / Win64**, Ziel `DuneHunterEditor`, bauen.
-Anschließend `.uproject` öffnen und Play drücken, um den Template-Start zu prüfen.
-Gameplay-Eingaben folgen in Schritt 2, die Siedlung in Schritt 4.
-
-Für Schritt 1 genügt die Git-Prüfung:
-
-```sh
-git check-ignore Binaries/Test.dll Intermediate/Test.obj Saved/Test.log
-git check-attr filter -- Content/DuneHunter/Maps/Test.umap
-git diff --check
+```powershell
+py -3 Tools/setup_player.py "C:\Program Files\Epic Games\UE_5.9" --template "D:\UE\ThirdPersonSource"
 ```
 
-Erwartet: alle drei generierten Pfade ignoriert, `.umap` mit `filter: lfs`,
-keine Whitespace-Fehler. Es gibt in Schritt 1 noch nichts im Editor zu spielen.
+Das Setup lässt bestehende Blueprints und Level bestehen. Bei abweichenden lokalen
+Template-Dateien bricht es vor dem Kopieren ab. Details zu einem fehlgeschlagenen
+Editorlauf stehen in `Saved/Logs/DuneHunter.log`. Eine unvollständige Map zuerst im
+Editor prüfen und sichern. Das Setup ersetzt sie nicht automatisch.
+
+### Steuerung
+
+| Aktion | Tastatur und Maus | Gamepad |
+| --- | --- | --- |
+| Bewegen | W, A, S, D | Linker Stick |
+| Umschauen | Maus | Rechter Stick |
+| Sprinten | Linke Umschalttaste halten | Linken Stick gedrückt halten |
+| Ducken | Linke Strg-Taste halten | B / Kreis halten |
+| Schulterzielen | Rechte Maustaste halten | LT / L2 halten |
+| Springen | Leertaste | A / Kreuz |
+
+### Im Editor prüfen
+
+1. In **World Settings** die World Partition prüfen. **Play** im Modus **Selected Viewport**
+   mit einem lokalen Spieler starten. Die Template-Figur soll vor dem niedrigen Durchgang stehen.
+2. Kamera um 90° drehen und vorwärts laufen. Die Bewegung folgt der Kamera.
+   W und S zusammen heben sich auf. Diagonales Laufen erhöht die Höchstgeschwindigkeit nicht.
+3. Sprint halten und dann zielen. Die Kamera wechselt weich nach rechts, die Figur folgt
+   der Blickrichtung und bewegt sich langsamer. Seitwärts laufen, Zielen loslassen und
+   bei weiter gehaltenem Sprint wieder beschleunigen.
+4. Unter dem Durchgang ducken und dort Strg loslassen. Die Kapsel soll erst im Freien
+   wieder aufstehen. Seitlich über das niedrige Hindernis springen. An der Wand die
+   Kamera hinter die Figur schwenken und auf Kamerakollision achten.
+5. Mit Gamepad wiederholen. Nach dem Loslassen darf der Stick keine Bewegung auslösen.
+   Play beenden und neu starten. Jede Eingabe soll weiterhin nur einmal wirken.
+
+Die Stock-Animation kann beim Ducken aufrecht bleiben. Geprüft wird hier die
+Kollision der Figur. Eigene Rüstungen, Duck- und Waffenposen sind noch nicht enthalten.
+Der UE-Build, die Asset-Erzeugung und diese Spieltests sind noch nicht in einer
+realen UE-Installation verifiziert.
+
+### Feintuning und Assets
+
+In `Content/DuneHunter/Characters/BP_DHPlayer` unter **Class Defaults** lassen sich
+Geschwindigkeiten, Kameraabstand, Schulterversatz, Sichtfeld, Übergangsdauer,
+Sticksensitivität, Totzone und Mausempfindlichkeit ändern. `BP_DHGameMode` setzt den
+Spieler als Default Pawn. Enhanced Input erzeugt die Aktionen und den Kontext pro
+Spieler zur Laufzeit. Die Tastenbelegung liegt in
+[DHPlayerInput.cpp](Source/DuneHunter/Characters/DHPlayerInput.cpp).
+
+Das öffentliche Repository enthält keine Epic-Binärassets. `Content/Characters/`
+ist für die lokal installierten Template-Dateien reserviert und wird ignoriert.
+Eigene Figuren gehören nach `Content/DuneHunter/Characters/`. Spiel-Blueprints, Maps
+und ihre zugehörigen `__ExternalActors__` und `__ExternalObjects__` zusammen halten.
+Vor dem Veröffentlichen von Assets die Weitergaberechte prüfen.
 
 ## Struktur und Zusammenarbeit
 
 - `Source/DuneHunter/{Characters,AI,Weapons,Components,Interaction,Bounty,Core}`
 - `Content/DuneHunter/{Maps,Characters,AI,Weapons,Environment,Materials,VFX,Audio,UI,Data}`
-- `Tools/Scripts/`: spätere Unreal-Python-Editor-Skripte.
+- `Tools/Scripts/`: Unreal-Python-Editor-Skripte.
 - `Docs/ROADMAP.md`: Phasen, Architektur und Freigabepunkte.
 - `Docs/ISSUES.md`: Vorschläge für Milestones und Issues.
 
