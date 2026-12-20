@@ -5,6 +5,7 @@ Im Repository liegen Code und Platzierungsdaten. Die Engine erzeugt Materialien,
 | Verwendung | Asset und Herkunft | Lizenz und Status |
 | --- | --- | --- |
 | Spieler | SKM_Quinn_Simple oder SKM_Quinn und ABP_Quinn bzw. ABP_Manny aus dem lokal installierten Third-Person-Template | [Unreal Engine EULA](https://www.unrealengine.com/eula/unreal), Template-Inhalt. Nur lokal übernommen |
+| Zivilisten | Eigene Gelenke und Lauf- und Sitzbewegungen in DHCivilian.cpp mit Engine BasicShapes Cube und Sphere | Eigener Code und lokale Engine-Referenzen unter der Unreal Engine EULA |
 | Blaster, Ziel, Bolzen | Engine BasicShapes Cube und Sphere plus BasicShapeMaterial | Unreal Engine EULA, Referenz auf lokale Engine-Inhalte |
 | Sand, Dünen, Felsen | Cube und Sphere aus Engine BasicShapes | Unreal Engine EULA, lokale Referenz |
 | Häuser, Ventile, Cantina, Theke, Bühne, Tische, Bänke | Cube, Cylinder, Sphere aus Engine BasicShapes | Unreal Engine EULA, lokale Referenz |

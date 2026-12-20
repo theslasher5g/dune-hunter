@@ -31,7 +31,7 @@ Checkout im Projektordner mit `git fetch origin` und dem aktuellen Feature-Branc
 git lfs install
 git clone https://github.com/theslasher5g/dune-hunter.git
 Set-Location dune-hunter
-git switch feature/desert-greybox
+git switch feature/civilian-ai
 git lfs pull
 py -3 Tools/setup_player.py "C:\Program Files\Epic Games\UE_5.9"
 ```
@@ -144,6 +144,43 @@ lassen sich Laufwege, Sitzflächen und Türen ohne Engine geometrisch prüfen.
 Der Test ersetzt keine Kollisionsprüfung im Editor.
 
 [Assetquellen und Lizenzen](Docs/ASSETS.md) · [Art-Briefings](Docs/ART_BRIEFS.md)
+
+## Schritt 5 im Editor prüfen
+
+Das Setup erneut ausführen. Auch bestehende, markierte Walk- und Seat-Punkte
+erhalten die Klasse `BP_DHCivilian`, sofern sie noch die native Standardklasse verwenden.
+In `L_TatooTestmap` mit **Play** starten. Die fünf Fußgänger folgen geschlossenen
+Splines, zwei Gäste sitzen in den Tischnischen und einer am Tresen. Die fünf
+Patrouillenpunkte bleiben leer.
+
+In Sichtweite bis auf drei Meter herangehen. Fußgänger schauen kurz zum Spieler.
+Unter 1,55 Metern versuchen sie einen freien Schritt zur Seite oder zurück.
+Dann Abstand nehmen und prüfen, ob sie ihren Weg fortsetzen. Hinter Wänden soll
+keine Blickreaktion beginnen. Sitzende Gäste drehen nur den Oberkörper zurück
+und bleiben am Platz. Zweimal neu starten und auf doppelte Spawns achten.
+
+`BP_DHCivilian` enthält die Parameter für Geschwindigkeit, Blickdauer, Abstände,
+Schrittlänge, Sitzhöhe und Mantelfarben. Der Behavior Tree mit Blackboard wird
+in C++ pro Figur angelegt und priorisiert Reaktion, Sitzen und Gehen. Die
+Platzhalter nutzen bewegliche Grundformen. Die Routen haben freie, gerade
+Teilstücke. Bei Umbauten die Splines anpassen, da die lokale Ausweichbewegung
+keine Wegsuche um neu errichtete Wände bietet.
+
+### Automatischer Spieltest für die Standardwerte
+
+Je Karte eine frische **Play-in-Editor**-Sitzung mit einem Spieler im selben
+Prozess starten. Die Figur stehen lassen und im Output Log als **Python**
+ausführen. Im folgenden Beispiel den Projektpfad einsetzen.
+
+```python
+exec(open(r"D:\UE\dune-hunter\Tools\Scripts\verify_play.py", encoding="utf-8").read())
+```
+
+Im laufenden Spiel prüft das Skript in der Siedlung nach vier Sekunden Anzahl,
+Bewegung und Sitzpositionen. In `L_PlayerTest` schießt es selbst auf die Kugel
+und prüft den Schaden, den Respawn und die Zerstörung des Ziels. Bei Erfolg
+erscheint `Dune Hunter PIE test passed` im Output Log. Eingabegeräte, Sichtreaktion
+und Ausweichen weiterhin von Hand prüfen.
 
 ## Struktur und Zusammenarbeit
 
