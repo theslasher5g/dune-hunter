@@ -22,6 +22,9 @@ In `L_TatooTestmap` stehen die Siedlung, acht Zivilisten, fünf Wachen und das B
   und passendem Windows SDK. Unter Linux die für diese UE-Version vorgesehene Toolchain.
   Siehe [Epic Release Notes](https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-engine-5-9-release-notes).
 - Git, Git LFS und Python 3.9+ für den Aufruf außerhalb des Editors.
+- Unter Windows außerdem **.NET Framework 4.8 SDK** und **.NET Framework 4.8 Targeting Pack**
+  über den Visual Studio Installer unter **Einzelne Komponenten** installieren.
+  Das SwarmInterface-Modul des Editors benötigt das Framework SDK zusätzlich zur Runtime.
 
 ### Erststart unter Windows
 
@@ -55,6 +58,27 @@ Das Setup lässt bestehende Blueprints und Level bestehen. Bei abweichenden loka
 Template-Dateien bricht es vor dem Kopieren ab. Details zu einem fehlgeschlagenen
 Editorlauf stehen in `Saved/Logs/DuneHunter.log`. Eine unvollständige Map zuerst im
 Editor prüfen und sichern. Das Setup ersetzt sie nicht automatisch.
+
+### Build-Abbruch beim SwarmInterface-Modul
+
+Die Meldung `Could not find NetFxSDK install dir` bedeutet, dass Unreal das
+.NET Framework SDK nicht findet. Dieser Abbruch erfolgt vor der C++-Kompilierung.
+Ein erfolgreicher Projekt-Build ist damit noch nicht geprüft.
+
+1. Unreal Editor und Visual Studio schließen.
+2. Im **Visual Studio Installer** bei der verwendeten Installation **Ändern** öffnen.
+3. Unter **Einzelne Komponenten** das **.NET Framework 4.8 SDK** und das
+   **.NET Framework 4.8 Targeting Pack** auswählen und installieren.
+4. Eine neue PowerShell im Projektordner öffnen und den Build erneut starten.
+
+```powershell
+& "C:\Program Files\Epic Games\UE_5.9\Engine\Build\BatchFiles\Build.bat" DuneHunterEditor Win64 Development "-Project=$PWD\DuneHunter.uproject" -WaitMutex
+```
+
+Der Pfad muss zur eigenen UE-Installation passen. Die Framework-Runtime allein
+enthält die benötigten SDK-Dateien nicht. Auch das moderne .NET SDK ersetzt diese
+Framework-Komponenten nicht. Bei einem weiteren Abbruch steht die erste konkrete
+Fehlermeldung in `%LOCALAPPDATA%\UnrealBuildTool\Log.txt`.
 
 ### Steuerung
 
