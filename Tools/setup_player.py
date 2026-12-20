@@ -44,7 +44,7 @@ def copy_characters(source, destination):
     print(f"Imported {len(pending)} template files.", flush=True)
 
 
-def setup(root, template):
+def setup(root, template, rebuild=False):
     engine = root / "Engine"
     version = json.loads((engine / "Build/Build.version").read_text(encoding="utf-8-sig"))
     installed = f"{version['MajorVersion']}.{version['MinorVersion']}"
@@ -69,21 +69,22 @@ def setup(root, template):
     # Some editor errors return exit code zero. Require explicit completion.
     marker = PROJECT / "Saved/PlayerSetup.ok"
     marker.unlink(missing_ok=True)
-    env = dict(os.environ, DH_SETUP_MARKER=str(marker))
+    env = dict(os.environ, DH_SETUP_MARKER=str(marker), DH_REBUILD_DESERT="1" if rebuild else "0")
     subprocess.run([str(editor), str(DESCRIPTOR), "-run=pythonscript",
                     f"-script={SETUP_SCRIPT}", "-unattended", "-nosplash", "-nullrhi",
                     "-stdout", "-NoSound"], check=True, env=env, cwd=PROJECT)
     if not marker.is_file():
         raise RuntimeError("Player setup did not finish. Check Saved/Logs/DuneHunter.log.")
-    print("Player level ready. Open DuneHunter.uproject and press Play.")
+    print("Open DuneHunter.uproject and L_TatooTestmap, then press Play.")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("engine_root", type=Path, help="UE installation containing Engine and Templates")
     parser.add_argument("--template", type=Path, help="Third Person project directory")
+    parser.add_argument("--rebuild-desert", action="store_true", help="Replace tagged actors in the settlement")
     args = parser.parse_args()
     try:
-        setup(args.engine_root.resolve(), args.template.resolve() if args.template else None)
+        setup(args.engine_root.resolve(), args.template.resolve() if args.template else None, args.rebuild_desert)
     except (OSError, RuntimeError, ValueError, subprocess.CalledProcessError) as error:
         sys.exit(str(error))

@@ -1,6 +1,7 @@
 """Run only in the isolated editor process launched by Tools/setup_player.py."""
 
 import os
+import sys
 from pathlib import Path
 
 import unreal
@@ -113,8 +114,16 @@ def setup():
     if unreal.get_default_object(mode).get_editor_property("default_pawn_class") != player:
         raise RuntimeError("Check Default Pawn Class in BP_DHGameMode.")
     prepare_level()
+    sys.path.insert(0, ue_scripts_path())
+    import setup_desert
+    setup_desert.generate()
     marker.parent.mkdir(parents=True, exist_ok=True)
-    marker.write_text(LEVEL, encoding="utf-8")
+    marker.write_text(setup_desert.LEVEL, encoding="utf-8")
+
+
+def ue_scripts_path():
+    project = unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir())
+    return str(Path(project) / "Tools/Scripts")
 
 
 setup()
