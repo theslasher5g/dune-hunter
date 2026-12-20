@@ -1,0 +1,26 @@
+# Unreal generated output (including plugins)
+Binaries/
+Intermediate/
+Saved/
+DerivedDataCache/
+.vs/
+.idea/
+.vscode/
+*.sln
+*.suo
+*.sdf
+*.opensdf
+*.VC.db
+*.VC.opendb
+*.xcodeproj/
+*.xcworkspace/
+*.code-workspace
+# Generated build products; keep Build/ for authored packaging resources.
+Build/**/FileOpenOrder/
+# Local OS files
+.DS_Store
+Thumbs.db
+# Local secrets
+.env
+.env.*
+!.env.example
