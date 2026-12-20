@@ -74,6 +74,11 @@ void ADHPlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputC
     PlayerMappings->MapKey(Fire, EKeys::LeftMouseButton);
     PlayerMappings->MapKey(Fire, EKeys::Gamepad_RightTrigger);
     Input->BindAction(Fire, ETriggerEvent::Triggered, this, &ADHPlayerCharacter::FireBlaster);
+
+    UInputAction* Use = Action(TEXT("IA_Interact"), EInputActionValueType::Boolean);
+    PlayerMappings->MapKey(Use, EKeys::E);
+    PlayerMappings->MapKey(Use, EKeys::Gamepad_FaceButton_Left);
+    Input->BindAction(Use, ETriggerEvent::Started, this, &ADHPlayerCharacter::Interact);
 }
 
 void ADHPlayerCharacter::PawnClientRestart()

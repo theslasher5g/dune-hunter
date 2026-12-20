@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 import unreal as ue
 import desert_layout as plan
-from desert_assets import create_materials, names
+from desert_assets import create_materials, names, bounties
 
 LEVEL = "/Game/DuneHunter/Maps/L_TatooTestmap"
 TAG = "DH_GeneratedDesert"
@@ -68,6 +68,22 @@ def tagged():
     return [a for a in ACTORS.get_all_level_actors() if TAG in map(str, a.get_editor_property("tags"))]
 
 
+def ensure_board():
+    # Separate from the geometry tag so older levels upgrade without a rebuild.
+    boards = [a for a in ACTORS.get_all_level_actors() if isinstance(a, ue.DHBountyBoard)]
+    if len(boards) > 1:
+        raise RuntimeError("Multiple bounty boards in the settlement. Check the existing actors.")
+    if boards:
+        board = boards[0]
+    else:
+        board = ACTORS.spawn_actor_from_class(ue.DHBountyBoard, ue.Vector(*plan.BOARD), ue.Rotator(yaw=180))
+        board.set_actor_label("Bounty Board")
+        board.set_editor_property("is_spatially_loaded", False)
+    for key, factory in [("names", names), ("bounties", bounties)]:
+        if not board.get_editor_property(key):
+            board.set_editor_property(key, factory())
+
+
 def assign_population(actors, civilian, guard):
     counts = {"Walk": 0, "Seat": 0, "Patrol": 0}
     for actor in actors:
@@ -84,12 +100,12 @@ def assign_population(actors, civilian, guard):
             actor.set_editor_property("trooper_class", guard)
     if counts != {"Walk": len(plan.WALKS), "Seat": len(plan.SEATS), "Patrol": len(plan.PATROLS)}:
         raise RuntimeError(f"Unexpected spawn counts {counts}")
+    ensure_board()
     if not ue.EditorLoadingAndSavingUtils.save_dirty_packages(True, True):
         raise RuntimeError("Could not save settlement and external actors")
 
 
 def generate(civilian, guard):
-    names()
     materials = create_materials()
     levels = ue.get_editor_subsystem(ue.LevelEditorSubsystem)
     folder = Path(ue.Paths.convert_relative_path_to_full(ue.Paths.project_content_dir()))

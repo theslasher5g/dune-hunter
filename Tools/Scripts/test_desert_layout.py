@@ -34,6 +34,10 @@ class ClearanceTest(unittest.TestCase):
 
     def test_doors_and_cantina(self):
         self.check_segment(plan.START, (4700, 0), 42)
+        self.check_segment((4400, 0), (4400, plan.BOARD_APPROACH[1]), 42)
+        self.check_segment((4400, plan.BOARD_APPROACH[1]), plan.BOARD_APPROACH, 42)
+        self.check_segment(plan.BOARD_APPROACH, plan.BOARD, 0)
+        self.assertLess(math.dist(plan.BOARD_APPROACH, plan.BOARD), 350)
         for x, y in plan.HOUSES:
             self.check_segment((x, 0), (x, y), 42)
         for x in (3750, 4350):

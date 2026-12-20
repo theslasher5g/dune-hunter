@@ -12,6 +12,9 @@ class DUNEHUNTER_API ADHCombatHUD : public AHUD
 public:
     virtual void DrawHUD() override;
 
+private:
+    void DrawBoard(const class UBountyComponent& List);
+
 protected:
     UPROPERTY(EditDefaultsOnly, Category="Combat")
     FLinearColor Accent = FLinearColor(0.2f, 0.9f, 0.85f);

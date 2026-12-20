@@ -67,16 +67,27 @@ def create_materials():
     return materials
 
 
-def names():
+def data_table(asset_name, row_type, rows):
     factory = ue.DataTableFactory()
-    row_type = ue.DHNameRow.static_struct()
     factory.set_editor_property("struct", row_type)
 
     def initialize(table):
-        rows = [{"Name": key, "DisplayName": value} for key, value in [
-            ("Settlement", "Kessara"), ("Cantina", "Kupfermond"),
-            ("Civilians", "Brunnenbund"), ("Patrol", "Aschewacht")]]
         if not ue.DataTableFunctionLibrary.fill_data_table_from_json_string(table, json.dumps(rows), row_type):
-            raise RuntimeError("Could not populate DT_Names")
+            raise RuntimeError(f"Could not populate {asset_name}")
 
-    return make(f"{BASE}/Data/DT_Names", ue.DataTable, factory, initialize)
+    return make(f"{BASE}/Data/{asset_name}", ue.DataTable, factory, initialize)
+
+
+def names():
+    return data_table("DT_Names", ue.DHNameRow.static_struct(), [
+        {"Name": key, "DisplayName": value} for key, value in [
+            ("Settlement", "Kessara"), ("Cantina", "Kupfermond"),
+            ("Civilians", "Brunnenbund"), ("Patrol", "Aschewacht")]])
+
+
+def bounties():
+    return data_table("DT_Bounties", ue.DHBounty.static_struct(), [
+        {"Name": "Job01", "Alias": "Rava Korr", "Location": "Settlement", "Faction": "Patrol", "Reward": 2800},
+        {"Name": "Job02", "Alias": "Oren Vask", "Location": "Cantina", "Faction": "Civilians", "Reward": 1450},
+        {"Name": "Job03", "Alias": "Tima Rell", "Location": "Settlement", "Faction": "Civilians", "Reward": 920},
+    ])

@@ -1,6 +1,8 @@
 #include "DHPlayerCharacter.h"
 #include "../Components/WeaponComponent.h"
 #include "../Components/HealthComponent.h"
+#include "../Components/BountyComponent.h"
+#include "../Components/InteractionComponent.h"
 #include "Engine/World.h"
 #include "GameFramework/GameModeBase.h"
 #include "GameFramework/PlayerController.h"
@@ -19,6 +21,8 @@
 ADHPlayerCharacter::ADHPlayerCharacter()
 {
     PrimaryActorTick.bCanEverTick = true;
+    Interaction = CreateDefaultSubobject<UInteractionComponent>(TEXT("Interaction"));
+    Bounty = CreateDefaultSubobject<UBountyComponent>(TEXT("Bounty"));
     Health = CreateDefaultSubobject<UHealthComponent>(TEXT("Health"));
     Blaster = CreateDefaultSubobject<UWeaponComponent>(TEXT("Blaster"));
     Blaster->SetupAttachment(GetRootComponent());
@@ -125,8 +129,17 @@ void ADHPlayerCharacter::StopCrouch()
     UnCrouch();
 }
 
+void ADHPlayerCharacter::Interact()
+{
+    Interaction->Interact();
+}
+
 void ADHPlayerCharacter::FireBlaster()
 {
+    if (Bounty->IsOpen())
+    {
+        return;
+    }
     if (APlayerController* PC = Cast<APlayerController>(GetController()))
     {
         FVector Location;
@@ -143,6 +156,7 @@ void ADHPlayerCharacter::HandleDeath()
         return;
     }
     DisableInput(Cast<APlayerController>(GetController()));
+    Bounty->Close();
     GetCharacterMovement()->DisableMovement();
     SetActorEnableCollision(false);
     SetActorHiddenInGame(true);

@@ -24,6 +24,12 @@ public:
     virtual void UnPossessed() override;
 
 protected:
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Board")
+    TObjectPtr<class UInteractionComponent> Interaction;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Board")
+    TObjectPtr<class UBountyComponent> Bounty;
+
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Combat")
     TObjectPtr<class UWeaponComponent> Blaster;
 
@@ -99,6 +105,7 @@ protected:
 
 private:
     void FireBlaster();
+    void Interact();
 
     UFUNCTION()
     void HandleDeath();
