@@ -116,7 +116,8 @@ def setup():
     prepare_level()
     sys.path.insert(0, ue_scripts_path())
     import setup_desert
-    setup_desert.generate()
+    civilian = blueprint("/Game/DuneHunter/Characters/BP_DHCivilian", unreal.DHCivilian, {})
+    setup_desert.generate(civilian)
     marker.parent.mkdir(parents=True, exist_ok=True)
     marker.write_text(setup_desert.LEVEL, encoding="utf-8")
 

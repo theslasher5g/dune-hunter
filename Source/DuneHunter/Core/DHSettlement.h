@@ -28,4 +28,15 @@ public:
 
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Settlement")
     FName Purpose;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Settlement")
+    TSubclassOf<class ADHCivilian> CivilianClass;
+
+protected:
+    virtual void BeginPlay() override;
+    virtual void EndPlay(const EEndPlayReason::Type Reason) override;
+
+private:
+    UPROPERTY(Transient)
+    TObjectPtr<ADHCivilian> Resident;
 };

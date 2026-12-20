@@ -68,7 +68,25 @@ def tagged():
     return [a for a in ACTORS.get_all_level_actors() if TAG in map(str, a.get_editor_property("tags"))]
 
 
-def generate():
+def assign_civilians(actors, civilian):
+    counts = {"Walk": 0, "Seat": 0, "Patrol": 0}
+    for actor in actors:
+        if not isinstance(actor, ue.DHSettlementPoint):
+            continue
+        role = str(actor.get_editor_property("purpose"))
+        counts[role] += 1
+        spline = actor.get_component_by_class(ue.SplineComponent)
+        if spline.get_number_of_spline_points() < (1 if role == "Seat" else 2):
+            raise RuntimeError(f"Invalid spline on {actor.get_actor_label()}")
+        if role != "Patrol" and actor.get_editor_property("civilian_class") in (None, ue.DHCivilian.static_class()):
+            actor.set_editor_property("civilian_class", civilian)
+    if counts != {"Walk": len(plan.WALKS), "Seat": len(plan.SEATS), "Patrol": len(plan.PATROLS)}:
+        raise RuntimeError(f"Unexpected spawn counts {counts}")
+    if not ue.EditorLoadingAndSavingUtils.save_dirty_packages(True, True):
+        raise RuntimeError("Could not save settlement and external actors")
+
+
+def generate(civilian):
     names()
     materials = create_materials()
     levels = ue.get_editor_subsystem(ue.LevelEditorSubsystem)
@@ -89,6 +107,7 @@ def generate():
     if existing and os.environ.get("DH_REBUILD_DESERT") != "1":
         if len(old) != expected:
             raise RuntimeError("Incomplete or changed map. Review it before using --rebuild-desert.")
+        assign_civilians(old, civilian)
         return
     if old and not ACTORS.destroy_actors(old):
         raise RuntimeError("Could not replace generated actors")
@@ -112,5 +131,4 @@ def generate():
 
     if len(tagged()) != expected:
         raise RuntimeError("Unexpected generated actor count")
-    if not ue.EditorLoadingAndSavingUtils.save_dirty_packages(True, True):
-        raise RuntimeError("Could not save settlement and external actors")
+    assign_civilians(tagged(), civilian)
