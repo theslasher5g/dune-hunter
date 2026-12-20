@@ -1,4 +1,4 @@
-#include "Characters/DHPlayerCharacter.h"
+#include "DHPlayerCharacter.h"
 
 #include "Engine/LocalPlayer.h"
 #include "Engine/World.h"
@@ -6,6 +6,8 @@
 #include "EnhancedInputSubsystems.h"
 #include "GameFramework/PlayerController.h"
 #include "InputAction.h"
+#include "InputActionValue.h"
+#include "InputCoreTypes.h"
 #include "InputMappingContext.h"
 #include "InputModifiers.h"
 
