@@ -32,11 +32,14 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Settlement")
     TSubclassOf<class ADHCivilian> CivilianClass;
 
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Settlement")
+    TSubclassOf<class ADHTrooper> TrooperClass;
+
 protected:
     virtual void BeginPlay() override;
     virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 
 private:
     UPROPERTY(Transient)
-    TObjectPtr<ADHCivilian> Resident;
+    TObjectPtr<APawn> Resident;
 };

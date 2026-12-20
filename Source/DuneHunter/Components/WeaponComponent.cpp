@@ -6,6 +6,7 @@
 #include "GameFramework/Pawn.h"
 #include "GameFramework/DamageType.h"
 #include "Kismet/GameplayStatics.h"
+#include "Perception/AISense_Hearing.h"
 #include "UObject/ConstructorHelpers.h"
 
 UWeaponComponent::UWeaponComponent()
@@ -42,6 +43,7 @@ bool UWeaponComponent::Fire(const FVector& ViewOrigin, const FVector& ViewDirect
     FHitResult Sight;
     const bool bSightHit = World->LineTraceSingleByChannel(Sight, ViewOrigin, FarPoint, ECC_Visibility, Query);
     const FVector Muzzle = GetComponentLocation() + GetForwardVector() * BarrelLength;
+    UAISense_Hearing::ReportNoiseEvent(World, Muzzle, NoiseLoudness, Shooter, 0.f, TEXT("Blaster"));
     const FVector Aim = bSightHit ? Sight.ImpactPoint : FarPoint;
     const FVector Direction = FVector::DotProduct(Aim - Muzzle, Forward) > 0.0
         ? (Aim - Muzzle).GetSafeNormal() : Forward;

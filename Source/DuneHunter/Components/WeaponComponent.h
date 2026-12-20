@@ -16,6 +16,9 @@ public:
     bool Fire(const FVector& ViewOrigin, const FVector& ViewDirection);
 
 protected:
+    UPROPERTY(EditDefaultsOnly, Category="Blaster", meta=(ClampMin="0"))
+    float NoiseLoudness = 1.f;
+
     UPROPERTY(EditDefaultsOnly, Category="Blaster", meta=(ClampMin="1", Units="cm"))
     float Range = 12000.f;
 

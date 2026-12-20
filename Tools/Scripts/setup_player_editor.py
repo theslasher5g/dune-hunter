@@ -117,7 +117,10 @@ def setup():
     sys.path.insert(0, ue_scripts_path())
     import setup_desert
     civilian = blueprint("/Game/DuneHunter/Characters/BP_DHCivilian", unreal.DHCivilian, {})
-    setup_desert.generate(civilian)
+    controller = blueprint("/Game/DuneHunter/AI/BP_DHTrooperController", unreal.DHTrooperController, {})
+    guard = blueprint("/Game/DuneHunter/Characters/BP_DHTrooper", unreal.DHTrooper,
+                      {"ai_controller_class": controller})
+    setup_desert.generate(civilian, guard)
     marker.parent.mkdir(parents=True, exist_ok=True)
     marker.write_text(setup_desert.LEVEL, encoding="utf-8")
 

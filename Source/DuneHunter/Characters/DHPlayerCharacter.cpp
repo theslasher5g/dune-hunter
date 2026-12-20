@@ -5,6 +5,8 @@
 #include "GameFramework/GameModeBase.h"
 #include "GameFramework/PlayerController.h"
 #include "TimerManager.h"
+#include "Perception/AIPerceptionSystem.h"
+#include "Perception/AISense_Sight.h"
 
 #include "Animation/AnimInstance.h"
 #include "Camera/CameraComponent.h"
@@ -48,6 +50,8 @@ ADHPlayerCharacter::ADHPlayerCharacter()
 void ADHPlayerCharacter::BeginPlay()
 {
     Super::BeginPlay();
+    GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
+    UAIPerceptionSystem::RegisterPerceptionStimuliSource(this, UAISense_Sight::StaticClass(), this);
     Health->OnDeath.AddDynamic(this, &ADHPlayerCharacter::HandleDeath);
     if (BodyMesh)
     {
