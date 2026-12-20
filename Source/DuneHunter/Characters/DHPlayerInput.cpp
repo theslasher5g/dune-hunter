@@ -69,6 +69,11 @@ void ADHPlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputC
         &ADHPlayerCharacter::StartAim, &ADHPlayerCharacter::StopAim);
     BindHold(TEXT("IA_Jump"), EKeys::SpaceBar, EKeys::Gamepad_FaceButton_Bottom,
         &ADHPlayerCharacter::Jump, &ADHPlayerCharacter::StopJumping);
+
+    UInputAction* Fire = Action(TEXT("IA_Fire"), EInputActionValueType::Boolean);
+    PlayerMappings->MapKey(Fire, EKeys::LeftMouseButton);
+    PlayerMappings->MapKey(Fire, EKeys::Gamepad_RightTrigger);
+    Input->BindAction(Fire, ETriggerEvent::Triggered, this, &ADHPlayerCharacter::FireBlaster);
 }
 
 void ADHPlayerCharacter::PawnClientRestart()

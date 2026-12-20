@@ -24,6 +24,15 @@ public:
     virtual void UnPossessed() override;
 
 protected:
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Combat")
+    TObjectPtr<class UWeaponComponent> Blaster;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Combat")
+    TObjectPtr<class UHealthComponent> Health;
+
+    UPROPERTY(EditDefaultsOnly, Category="Combat", meta=(ClampMin="0.01", Units="s"))
+    float RespawnDelay = 2.f;
+
     virtual void BeginPlay() override;
     virtual void EndPlay(const EEndPlayReason::Type Reason) override;
     virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
@@ -89,6 +98,14 @@ protected:
     bool bIsAiming = false;
 
 private:
+    void FireBlaster();
+
+    UFUNCTION()
+    void HandleDeath();
+
+    void Respawn();
+    FTimerHandle RespawnTimer;
+
     UPROPERTY(Transient)
     TObjectPtr<UInputMappingContext> PlayerMappings;
 

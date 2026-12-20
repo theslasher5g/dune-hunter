@@ -1,4 +1,10 @@
 #include "DHPlayerCharacter.h"
+#include "../Components/WeaponComponent.h"
+#include "../Components/HealthComponent.h"
+#include "Engine/World.h"
+#include "GameFramework/GameModeBase.h"
+#include "GameFramework/PlayerController.h"
+#include "TimerManager.h"
 
 #include "Animation/AnimInstance.h"
 #include "Camera/CameraComponent.h"
@@ -11,6 +17,10 @@
 ADHPlayerCharacter::ADHPlayerCharacter()
 {
     PrimaryActorTick.bCanEverTick = true;
+    Health = CreateDefaultSubobject<UHealthComponent>(TEXT("Health"));
+    Blaster = CreateDefaultSubobject<UWeaponComponent>(TEXT("Blaster"));
+    Blaster->SetupAttachment(GetRootComponent());
+    Blaster->SetRelativeLocation(FVector(40.f, 32.f, 25.f));
 
     // Match the Third Person mannequin's capsule, origin and forward axis.
     constexpr float CapsuleRadius = 42.f;
@@ -38,6 +48,7 @@ ADHPlayerCharacter::ADHPlayerCharacter()
 void ADHPlayerCharacter::BeginPlay()
 {
     Super::BeginPlay();
+    Health->OnDeath.AddDynamic(this, &ADHPlayerCharacter::HandleDeath);
     if (BodyMesh)
     {
         GetMesh()->SetSkeletalMeshAsset(BodyMesh);
@@ -108,4 +119,40 @@ void ADHPlayerCharacter::StartCrouch()
 void ADHPlayerCharacter::StopCrouch()
 {
     UnCrouch();
+}
+
+void ADHPlayerCharacter::FireBlaster()
+{
+    if (APlayerController* PC = Cast<APlayerController>(GetController()))
+    {
+        FVector Location;
+        FRotator Rotation;
+        PC->GetPlayerViewPoint(Location, Rotation);
+        Blaster->Fire(Location, Rotation.Vector());
+    }
+}
+
+void ADHPlayerCharacter::HandleDeath()
+{
+    if (!HasAuthority())
+    {
+        return;
+    }
+    DisableInput(Cast<APlayerController>(GetController()));
+    GetCharacterMovement()->DisableMovement();
+    SetActorEnableCollision(false);
+    SetActorHiddenInGame(true);
+    GetWorldTimerManager().SetTimer(RespawnTimer, this, &ADHPlayerCharacter::Respawn, RespawnDelay);
+}
+
+void ADHPlayerCharacter::Respawn()
+{
+    AController* Player = GetController();
+    AGameModeBase* Mode = GetWorld()->GetAuthGameMode();
+    if (Player && Mode)
+    {
+        Player->UnPossess();
+        Mode->RestartPlayer(Player);
+    }
+    Destroy();
 }
