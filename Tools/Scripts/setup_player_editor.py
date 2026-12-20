@@ -80,6 +80,11 @@ def prepare_level():
             raise RuntimeError("Failed to save level and external actors.")
 
     placed = actors.get_all_level_actors()
+    if not any(isinstance(actor, unreal.DHPracticeTarget) for actor in placed):
+        target = actors.spawn_actor_from_class(unreal.DHPracticeTarget, unreal.Vector(-320, -630, 105))
+        target.set_editor_property("is_spatially_loaded", False)
+        if not unreal.EditorLoadingAndSavingUtils.save_dirty_packages(True, True):
+            raise RuntimeError("Cannot save practice target.")
     if not any(isinstance(actor, unreal.PlayerStart) for actor in placed):
         raise RuntimeError("Missing PlayerStart. Check the existing level before retrying.")
     if not any(isinstance(actor, unreal.StaticMeshActor) for actor in placed):
@@ -100,6 +105,11 @@ def setup():
     if not all(player_defaults.get_editor_property(prop) for prop in ("body_mesh", "body_animation")):
         raise RuntimeError("Check Body Mesh and Body Animation in BP_DHPlayer.")
     mode = blueprint(MODE, unreal.GameModeBase, {"default_pawn_class": player})
+    defaults = unreal.get_default_object(mode)
+    if defaults.get_editor_property("hud_class") in (None, unreal.HUD.static_class()):
+        defaults.set_editor_property("hud_class", unreal.DHCombatHUD.static_class())
+        if not ASSETS.save_asset(MODE, False):
+            raise RuntimeError("Cannot save HUD class.")
     if unreal.get_default_object(mode).get_editor_property("default_pawn_class") != player:
         raise RuntimeError("Check Default Pawn Class in BP_DHGameMode.")
     prepare_level()

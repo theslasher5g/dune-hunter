@@ -5,7 +5,7 @@ Phase 1: eine begehbare Wüstensiedlung mit Cantina, Zivilisten, Patrouillen,
 Blaster-Kampf und einem Bounty Board. Alle Figuren, Rüstungen, Namen und Logos
 werden eigenständig gestaltet.
 
-## Schritt 2 im Editor starten
+## Spieler und Blaster im Editor starten
 
 Das Projekt verwendet [UE 5.9](https://www.unrealengine.com/news/unreal-engine-5-9-is-now-available)
 und das [Third-Person-Template](https://dev.epicgames.com/documentation/en-us/unreal-engine/third-person-template-in-unreal-engine)
@@ -25,13 +25,13 @@ Die Wüstensiedlung folgt in Schritt 4.
 ### Erststart unter Windows
 
 Bei einem frischen Checkout diese Befehle in PowerShell ausführen. Für einen bestehenden
-Checkout im Projektordner mit `git switch feature/player-input` beginnen, solange der PR offen ist.
+Checkout im Projektordner mit `git fetch origin` und dem aktuellen Feature-Branch beginnen.
 
 ```powershell
 git lfs install
 git clone https://github.com/theslasher5g/dune-hunter.git
 Set-Location dune-hunter
-git switch feature/player-input
+git switch feature/blaster-health
 git lfs pull
 py -3 Tools/setup_player.py "C:\Program Files\Epic Games\UE_5.9"
 ```
@@ -65,6 +65,23 @@ Editor prüfen und sichern. Das Setup ersetzt sie nicht automatisch.
 | Ducken | Linke Strg-Taste halten | B / Kreis halten |
 | Schulterzielen | Rechte Maustaste halten | LT / L2 halten |
 | Springen | Leertaste | A / Kreuz |
+| Blaster | Linke Maustaste halten | RT / R2 halten |
+
+### Schritt 3 prüfen
+
+Das Setup auch bei vorhandener Testmap erneut ausführen. In `L_PlayerTest` steht links
+vor dem Start eine Kugel. Sie zieht bei jedem nicht tödlichen Treffer 35 Lebenspunkte ab.
+Mit drei einzelnen Schüssen fällt die Spielerleiste von 100 auf 65, 30 und 0. Nach zwei
+Sekunden startet die Figur wieder mit voller Gesundheit. Ein vierter Treffer zerstört
+das Ziel. Play neu starten, um das Ziel zurückzusetzen. Aus der Deckung prüfen, dass
+der Bolzen an einer Wand vor dem Lauf endet. Die Kamera wählt den Zielpunkt,
+der Treffer wird sofort ab der Mündung berechnet. Der Bolzen ist rein visuell.
+
+`BP_DHPlayer` enthält Health und Blaster. Schaden, Reichweite, Schussintervall und
+Lebenspunkte sind in den Komponenten einstellbar. Für den Einzelspieler-Prototyp
+läuft der Schaden über ApplyPointDamage und OnTakeAnyDamage. Diese Schnittstelle
+und die Ereignisse OnHealthChanged und OnDeath trennen Treffer von der Lebensverwaltung.
+Der Blaster verwendet eine einfache Blockform ohne Handanimation.
 
 ### Im Editor prüfen
 
