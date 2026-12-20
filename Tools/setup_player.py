@@ -11,7 +11,9 @@ import sys
 
 PROJECT = Path(__file__).resolve().parents[1]
 DESCRIPTOR = PROJECT / "DuneHunter.uproject"
-VERSION = json.loads(DESCRIPTOR.read_text(encoding="utf-8"))["EngineAssociation"]
+# EngineAssociation can be a machine-local GUID for a registered installation.
+# Keep the project's required version independent of that launcher identifier.
+VERSION = "5.9"
 SETUP_SCRIPT = PROJECT / "Tools/Scripts/setup_player_editor.py"
 
 
