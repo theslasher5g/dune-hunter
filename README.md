@@ -10,8 +10,9 @@ werden eigenständig gestaltet.
 Das Projekt verwendet [UE 5.9](https://www.unrealengine.com/news/unreal-engine-5-9-is-now-available)
 und das [Third-Person-Template](https://dev.epicgames.com/documentation/en-us/unreal-engine/third-person-template-in-unreal-engine)
 für Mesh und Animation. Die C++-Klasse `ADHPlayerCharacter` implementiert die Steuerung.
-Der lokale Erststart erzeugt zwei Blueprints und eine kleine Testfläche mit World Partition.
-Das Setup erzeugt zusätzlich die Wüstensiedlung mit begehbarer Cantina.
+Das Setup erzeugt fünf Blueprints, Materialien und Datentabellen sowie zwei Karten
+mit World Partition. In `L_PlayerTest` lassen sich Bewegung und Waffen isoliert prüfen.
+In `L_TatooTestmap` stehen die Siedlung, acht Zivilisten, fünf Wachen und das Bounty Board.
 
 ### Voraussetzungen
 
@@ -24,14 +25,14 @@ Das Setup erzeugt zusätzlich die Wüstensiedlung mit begehbarer Cantina.
 
 ### Erststart unter Windows
 
-Bei einem frischen Checkout diese Befehle in PowerShell ausführen. Für einen bestehenden
-Checkout im Projektordner mit `git fetch origin` und dem aktuellen Feature-Branch beginnen.
+Bei einem frischen Checkout diese Befehle in PowerShell ausführen. Bei einem vorhandenen
+Checkout im Projektordner mit `git switch main` und `git pull --ff-only origin main`
+aktualisieren, danach ab `git lfs pull` fortfahren.
 
 ```powershell
 git lfs install
 git clone https://github.com/theslasher5g/dune-hunter.git
 Set-Location dune-hunter
-git switch feature/civilian-ai
 git lfs pull
 py -3 Tools/setup_player.py "C:\Program Files\Epic Games\UE_5.9"
 ```
@@ -66,6 +67,7 @@ Editor prüfen und sichern. Das Setup ersetzt sie nicht automatisch.
 | Schulterzielen | Rechte Maustaste halten | LT / L2 halten |
 | Springen | Leertaste | A / Kreuz |
 | Blaster | Linke Maustaste halten | RT / R2 halten |
+| Board öffnen, weiter, schließen | E | X / Quadrat |
 
 ### Schritt 3 prüfen
 
@@ -134,7 +136,7 @@ Nach dem Setup in **File → Open Level** die Karte
 3. Unter DuneHunter/Materials drei Master und acht Instanzen öffnen. Die Instanzen
    verwenden Tint, Roughness und Metallic. Anzeigenamen nur in Data/DT_Names ändern.
 4. Die 13 DHSettlementPoint-Actors enthalten fünf Laufwege, drei Sitze und fünf
-   reservierte Patrouillen. Eine Spline im Editor auswählen, um die Punkte zu bearbeiten.
+   Patrouillen. Eine Spline im Editor auswählen, um die Punkte zu bearbeiten.
 
 Beim nächsten Setup bleiben Karte, Materialien und Namen erhalten. Nur die Option
 `--rebuild-desert` ersetzt alle mit `DH_GeneratedDesert` markierten Actors mitsamt
@@ -151,7 +153,7 @@ Das Setup erneut ausführen. Auch bestehende, markierte Walk- und Seat-Punkte
 erhalten die Klasse `BP_DHCivilian`, sofern sie noch die native Standardklasse verwenden.
 In `L_TatooTestmap` mit **Play** starten. Die fünf Fußgänger folgen geschlossenen
 Splines, zwei Gäste sitzen in den Tischnischen und einer am Tresen. Die fünf
-Patrouillenpunkte bleiben leer.
+Patrouillenpunkte erzeugen zusätzlich je eine Wache.
 
 In Sichtweite bis auf drei Meter herangehen. Fußgänger schauen kurz zum Spieler.
 Unter 1,55 Metern versuchen sie einen freien Schritt zur Seite oder zurück.
@@ -166,6 +168,43 @@ Platzhalter nutzen bewegliche Grundformen. Die Routen haben freie, gerade
 Teilstücke. Bei Umbauten die Splines anpassen, da die lokale Ausweichbewegung
 keine Wegsuche um neu errichtete Wände bietet.
 
+## Schritt 6 im Editor prüfen
+
+In `L_TatooTestmap` der gestrichelten Route auf dem Lageplan folgen. Jede
+Wache trägt einen kantigen Helm mit zwei Linsen und eine ockerfarbene Schulterplatte.
+Der Körper ist ein statischer Platzhalter. Im Blueprint `BP_DHTrooper` lassen sich
+Lauftempo, Streuung, Schussintervall und Deckungsradien einstellen.
+
+1. Hinter einer Wand in Hörweite schießen. Die Wache soll sich dem Geräusch
+   zuwenden und suchen. Ohne Sichtkontakt darf sie nicht schießen.
+2. Ins Sichtfeld treten. Nach 1,2 Sekunden ununterbrochener Sicht wechselt
+   die Wache von Suspicious zu Combat. Vier Treffer mit Standardwerten besiegen
+   eine Wache. Bei eigenem Tod erfolgt der Neustart am PlayerStart.
+3. Nach drei Schüssen fragt die Wache EQS nach naher Deckung. Auf der flachen
+   Karte gelten nur direkt erreichbare Punkte hinter statischer Geometrie.
+   Gibt es keinen passenden Punkt, bleibt sie am Feuerstand. Sonst läuft sie
+   in Deckung und kehrt nach einer Pause zurück.
+4. Die Sicht unterbrechen. In Search schwenkt die Wache um die letzte bekannte
+   Richtung. Ohne weiteren Reiz setzt sie nach fünf Sekunden die Patrouille fort.
+   `BP_DHTrooperController` stellt Bestätigungs- und Suchzeit bereit.
+
+Der Standalone-Test `Tests/GuardAlert.cpp` prüft die C++-Zustandslogik ohne UE.
+Er prüft weder die Wahrnehmung der Engine noch die Ausführung des Behavior Trees.
+
+## Schritt 7 im Editor prüfen
+
+In der Cantina geradeaus zwischen Theke und Bühne zur beschrifteten Tafel gehen.
+Auf höchstens 3,5 Meter herantreten und zur Tafel schauen. Mit **E** oder
+**X / Quadrat** die Liste öffnen. Die drei Einträge zeigen Alias, Ort, Fraktion und
+Belohnung. Erneutes Drücken blättert bei längeren Listen weiter und schließt die
+letzte Seite. Wegdrehen oder Weggehen schließt die Liste ebenfalls.
+Während die Liste offen ist, bleibt der Blaster gesperrt.
+
+Einträge in `Content/DuneHunter/Data/DT_Bounties` ändern. Die Felder Location
+und Faction verweisen auf Zeilen-IDs in `DT_Names`. Die Liste ist ein Platzhalter
+ohne Auftragsannahme oder Zielverfolgung. Das Setup ergänzt in bereits erzeugten
+Karten die fehlende Tafel und die Patrouillenklassen ohne `--rebuild-desert`.
+
 ### Automatischer Spieltest für die Standardwerte
 
 Je Karte eine frische **Play-in-Editor**-Sitzung mit einem Spieler im selben
@@ -176,8 +215,10 @@ ausführen. Im folgenden Beispiel den Projektpfad einsetzen.
 exec(open(r"D:\UE\dune-hunter\Tools\Scripts\verify_play.py", encoding="utf-8").read())
 ```
 
-Im laufenden Spiel prüft das Skript in der Siedlung nach vier Sekunden Anzahl,
-Bewegung und Sitzpositionen. In `L_PlayerTest` schießt es selbst auf die Kugel
+In der Siedlung versetzt das Skript den Spieler zum Board und prüft Öffnen,
+Schließen und Entfernen. Es prüft die Zivilisten und Patrouillen und fügt einer
+Wache tödlichen Testschaden zu. Play neu starten, um die Szene zurückzusetzen.
+In `L_PlayerTest` schießt es selbst auf die Kugel
 und prüft den Schaden, den Respawn und die Zerstörung des Ziels. Bei Erfolg
 erscheint `Dune Hunter PIE test passed` im Output Log. Eingabegeräte, Sichtreaktion
 und Ausweichen weiterhin von Hand prüfen.
@@ -190,9 +231,8 @@ und Ausweichen weiterhin von Hand prüfen.
 - `Docs/ROADMAP.md`: Phasen, Architektur und Freigabepunkte.
 - `Docs/ISSUES.md`: Vorschläge für Milestones und Issues.
 
-`main` bleibt stabil. Jeder Arbeitsschritt bekommt einen `feature/*`-Branch und
-einen kleinen PR mit Änderungen, Prüfung und bekannten Grenzen. Nach jedem
-Schritt ist ein ausdrückliches OK nötig, bevor der nächste beginnt.
+Der gemeinsame Stand für die Schritte 1–7 liegt auf `main`. Die Abnahme
+in UE 5.9 und die Messung der Bildrate stehen noch aus.
 Asset-Präfixe folgen Allar: `BP_`, `SM_`, `SK_`, `M_`, `MI_`, `T_`, `DT_`, `ABP_`, `BT_`.
 Kommentare im späteren Code sind einheitlich Englisch; Gameplay-Werte werden
 über UPROPERTY/DataAssets konfiguriert.

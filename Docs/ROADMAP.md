@@ -2,8 +2,8 @@
 
 ## Phase 1 — spielbare Testumgebung
 
-Jeder Schritt benötigt einen eigenen Feature-Branch/PR und danach das OK des
-Auftraggebers. Die Anleitung für die Spieltests steht in der [README](../README.md).
+Alle sieben Schritte sind in `main` zusammengeführt. Die Abnahme im Editor und
+der Leistungstest stehen noch aus. Die [README](../README.md) beschreibt die Spieltests.
 
 | Schritt | Branch | Lieferumfang |
 | --- | --- | --- |
@@ -12,8 +12,8 @@ Auftraggebers. Die Anleitung für die Spieltests steht in der [README](../README
 | 3 | feature/blaster-health | Health- und Weapon-Komponenten, Hitscan mit sichtbarem Bolzen, Schaden, Tod und Respawn |
 | 4 | feature/desert-greybox | Python-Mapgenerator, World Partition prüfen, 5–8 Häuser (mindestens 2 begehbar), Cantina-Innenraum, Sand, Dünenrand, Felsen, Props, zwei Sonnen, Materialien, Spawnpunkte und Splines |
 | 5 | feature/civilian-ai | 6–10 Zivilisten mit Wegpunkten, Cantina-Sitzen, Umdrehen und Ausweichen |
-| 6 | feature/trooper-ai | 4–6 Soldaten mit eigenem Design; BT/Blackboard, Sicht/Gehör, Patrouille → Misstrauisch → Kampf → Suche; EQS für Deckungssuche |
-| 7 | feature/bounty-board | Interaction- und Bounty-Komponenten, Board in der Cantina, Zielliste aus DataTable, integrierter Test |
+| 6 | main | Fünf Wachen, Behavior Tree, Blackboard, Sicht und Gehör, Patrouille → Misstrauisch → Kampf → Suche, EQS für Deckungssuche |
+| 7 | main | Interaction- und Bounty-Komponenten, Board in der Cantina, Zielliste aus DataTable, integrierter Test |
 
 ### Architektur und Art
 

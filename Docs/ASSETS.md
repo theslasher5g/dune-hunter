@@ -12,7 +12,8 @@ Im Repository liegen Code und Platzierungsdaten. Die Engine erzeugt Materialien,
 | Kisten, Kondensatoren, stationärer Speeder | Engine BasicShapes als gruppierte StaticMeshActors | Unreal Engine EULA, lokale Referenz. Kein Fahrzeugcode |
 | M_Sand, M_Adobe, M_Metal_Armor und acht MI_ | Eigene Parametergraphen in desert_assets.py | Eigene Projektarbeit, keine fremden Texturen. Keine gesonderte öffentliche Lizenz eingeräumt |
 | Licht, Himmel und Effekte | Engine-Lichter und SkyAtmosphere, eigener Bolzen-Code | Engine-Funktionen nach Unreal Engine EULA. Keine externen VFX oder Audiodateien |
-| Namen | DT_Names mit vier austauschbaren Zeilen aus dem Generator | Eigene Textentwürfe, keine fremden Markenassets |
+| Wachen und Tafel | Eigene Blockformen mit Engine BasicShapes Cube und TextRender | Eigener Code und lokale Engine-Referenzen unter der Unreal Engine EULA |
+| Namen und Kopfgelder | DT_Names mit vier Zeilen und DT_Bounties mit drei Zielen aus dem Generator | Eigene Textentwürfe, keine fremden Markenassets |
 
 ## Kandidaten für spätere Ausarbeitungen
 

@@ -132,11 +132,13 @@
 <text x="2200" y="-1850" text-anchor="middle" font-size="135" font-weight="bold" fill="#192e35">H5</text>
 <text x="2200" y="1850" text-anchor="middle" font-size="135" font-weight="bold" fill="#192e35">H6</text>
 <text x="4200" y="60" text-anchor="middle" font-size="135" font-weight="bold" fill="#192e35">Cantina</text>
+<rect x="5180" y="10" width="110" height="340" fill="#0a7972"/>
+<text x="5390" y="245" font-size="130" font-weight="bold" fill="#192e35">Board</text>
 <text x="-2380" y="185" text-anchor="middle" font-size="135" font-weight="bold" fill="#192e35">Start</text>
 <text x="4870" y="850" text-anchor="middle" font-size="135" font-weight="bold" fill="#fff">Bühne</text>
 <text x="-2200" y="2730" text-anchor="middle" font-size="135" font-weight="bold" fill="#192e35">Speeder</text>
 <path stroke="#1b3034" stroke-width="20" d="M 4700 2600 v80 h1000 v-80"/><text x="5200" y="2520" text-anchor="middle" font-size="140" fill="#192e35">10 m</text></g>
 <path stroke="#49d6c7" stroke-width="4" d="M48 808h48"/><text x="110" y="815" font-size="18">Zivile Wege</text>
 <circle cx="324" cy="808" r="7" fill="white" stroke="#49d6c7" stroke-width="3"/><text x="344" y="815" font-size="18">Sitzplätze</text>
-<path stroke="#f39164" stroke-width="4" stroke-dasharray="9 7" d="M532 808h48"/><text x="592" y="815" font-size="18">Patrouillen ab Schritt 6</text>
+<path stroke="#f39164" stroke-width="4" stroke-dasharray="9 7" d="M532 808h48"/><text x="592" y="815" font-size="18">Patrouillen</text>
 <text x="1150" y="815" font-size="18" text-anchor="end">H1–H6   Wohnhäuser</text></g></svg>
