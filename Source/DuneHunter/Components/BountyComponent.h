@@ -18,6 +18,9 @@ public:
     UFUNCTION(BlueprintPure, Category="Bounty")
     bool IsOpen() const { return Board.IsValid(); }
 
+    UFUNCTION(BlueprintPure, Category="Bounty")
+    int32 GetEntryCount() const { return Entries.Num(); }
+
     int32 PageSize() const { return EntriesPerPage; }
     int32 PageStart() const { return FirstIndex; }
     bool HasNextPage() const { return FirstIndex + EntriesPerPage < Entries.Num(); }
