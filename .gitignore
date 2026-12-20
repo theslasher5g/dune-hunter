@@ -24,3 +24,7 @@ Thumbs.db
 .env
 .env.*
 !.env.example
+
+# Epic template content is installed locally by Tools/setup_player.py.
+/Content/Characters/
+__pycache__/
