@@ -3,7 +3,7 @@
 ## Phase 1 — spielbare Testumgebung
 
 Jeder Schritt benötigt einen eigenen Feature-Branch/PR und danach das OK des
-Auftraggebers. Die Anleitung für Schritt 2 steht in der [README](../README.md).
+Auftraggebers. Die Anleitung für die Spieltests steht in der [README](../README.md).
 
 | Schritt | Branch | Lieferumfang |
 | --- | --- | --- |

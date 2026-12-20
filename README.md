@@ -11,7 +11,7 @@ Das Projekt verwendet [UE 5.9](https://www.unrealengine.com/news/unreal-engine-5
 und das [Third-Person-Template](https://dev.epicgames.com/documentation/en-us/unreal-engine/third-person-template-in-unreal-engine)
 für Mesh und Animation. Die C++-Klasse `ADHPlayerCharacter` implementiert die Steuerung.
 Der lokale Erststart erzeugt zwei Blueprints und eine kleine Testfläche mit World Partition.
-Die Wüstensiedlung folgt in Schritt 4.
+Das Setup erzeugt zusätzlich die Wüstensiedlung mit begehbarer Cantina.
 
 ### Voraussetzungen
 
@@ -31,7 +31,7 @@ Checkout im Projektordner mit `git fetch origin` und dem aktuellen Feature-Branc
 git lfs install
 git clone https://github.com/theslasher5g/dune-hunter.git
 Set-Location dune-hunter
-git switch feature/blaster-health
+git switch feature/desert-greybox
 git lfs pull
 py -3 Tools/setup_player.py "C:\Program Files\Epic Games\UE_5.9"
 ```
@@ -117,6 +117,33 @@ ist für die lokal installierten Template-Dateien reserviert und wird ignoriert.
 Eigene Figuren gehören nach `Content/DuneHunter/Characters/`. Spiel-Blueprints, Maps
 und ihre zugehörigen `__ExternalActors__` und `__ExternalObjects__` zusammen halten.
 Vor dem Veröffentlichen von Assets die Weitergaberechte prüfen.
+
+## Schritt 4 im Editor prüfen
+
+Nach dem Setup in **File → Open Level** die Karte
+`/Game/DuneHunter/Maps/L_TatooTestmap` wählen und Play starten. Die Standardkarte
+`L_PlayerTest` bleibt für die Blasterprüfung verfügbar.
+
+![Lageplan der Siedlung](Docs/PLAN.svg)
+
+1. Geradeaus zur Cantina gehen. Theke, zwei Nischen mit Tischen, Bühne und vier
+   lokale Leuchten prüfen. Die sechs Häuser sind von der mittleren Straße zugänglich.
+2. In World Settings die World Partition und im Outliner zwei Directional Lights
+   mit Atmosphärenindizes 0 und 1 prüfen. Nur die Hauptsonne wirft Schatten.
+   Die kleine Siedlung bleibt über Is Spatially Loaded = false vollständig geladen.
+3. Unter DuneHunter/Materials drei Master und acht Instanzen öffnen. Die Instanzen
+   verwenden Tint, Roughness und Metallic. Anzeigenamen nur in Data/DT_Names ändern.
+4. Die 13 DHSettlementPoint-Actors enthalten fünf Laufwege, drei Sitze und fünf
+   reservierte Patrouillen. Eine Spline im Editor auswählen, um die Punkte zu bearbeiten.
+
+Beim nächsten Setup bleiben Karte, Materialien und Namen erhalten. Nur die Option
+`--rebuild-desert` ersetzt alle mit `DH_GeneratedDesert` markierten Actors mitsamt
+lokalen Änderungen. Vorher die Karte und ihre externen Actors sichern. Der Entwurf
+liegt in `Tools/Scripts/desert_layout.py`. Mit `python -m unittest discover -s Tools/Scripts`
+lassen sich Laufwege, Sitzflächen und Türen ohne Engine geometrisch prüfen.
+Der Test ersetzt keine Kollisionsprüfung im Editor.
+
+[Assetquellen und Lizenzen](Docs/ASSETS.md) · [Art-Briefings](Docs/ART_BRIEFS.md)
 
 ## Struktur und Zusammenarbeit
 
